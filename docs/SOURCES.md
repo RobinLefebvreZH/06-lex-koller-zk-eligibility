@@ -5,7 +5,7 @@ Only primary or highly reputable sources are used: official legal portals, regul
 | Source | Role in this project | Link |
 |---|---|---|
 | CMTA RuleEngine v3.0.0-rc7 | Rule interface `IRule` and interface id. MPL-2.0. Release candidate, see open questions | [https://github.com/CMTA/RuleEngine](https://github.com/CMTA/RuleEngine) |
-| CMTA CMTAT v3.3.0 | Reference security token; ERC-1404 and ERC-3643 interfaces. MPL-2.0. Audits listed in `doc/security/AUDIT.md` | [https://github.com/CMTA/CMTAT](https://github.com/CMTA/CMTAT) |
+| CMTA CMTAT v3.0.0 | Reference security token; ERC-1404 and ERC-3643 interfaces. MPL-2.0. Last formally audited release (Halborn, 2025); v3.1.0 to v3.3.0 are not formally audited | [https://github.com/CMTA/CMTAT/releases/tag/v3.0.0](https://github.com/CMTA/CMTAT/releases/tag/v3.0.0) |
 | Semaphore v4.14.5 | Zero-knowledge group membership. MIT. v4.0.0 audited by PSE | [https://github.com/semaphore-protocol/semaphore](https://github.com/semaphore-protocol/semaphore) |
 | Semaphore 4.0.0 audit report | Audit of circuits, contracts and libraries | [https://semaphore.pse.dev/Semaphore_4.0.0_Audit.pdf](https://semaphore.pse.dev/Semaphore_4.0.0_Audit.pdf) |
 | OpenZeppelin Contracts v5.4.0 | `IERC165`. MIT | [https://github.com/OpenZeppelin/openzeppelin-contracts](https://github.com/OpenZeppelin/openzeppelin-contracts) |

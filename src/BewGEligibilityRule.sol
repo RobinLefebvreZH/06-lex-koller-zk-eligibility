@@ -25,11 +25,11 @@ contract BewGEligibilityRule is IRule {
     uint8 public constant CODE_RECIPIENT_NOT_ELIGIBLE = 70;
     uint8 internal constant TRANSFER_OK = 0;
 
-    ISemaphore public immutable semaphore;
-    uint256 public immutable groupId;
-    uint256 public immutable scopeBase;
-    uint64 public immutable epochLength;
-    address public immutable attestationService;
+    ISemaphore public immutable SEMAPHORE;
+    uint256 public immutable GROUP_ID;
+    uint256 public immutable SCOPE_BASE;
+    uint64 public immutable EPOCH_LENGTH;
+    address public immutable ATTESTATION_SERVICE;
 
     /// @notice Timestamp until which a wallet is treated as eligible.
     mapping(address wallet => uint64 until) public eligibleUntil;
@@ -45,22 +45,22 @@ contract BewGEligibilityRule is IRule {
 
     constructor(ISemaphore semaphore_, uint256 groupId_, uint256 scopeBase_, uint64 epochLength_, address attestationService_) {
         require(address(semaphore_) != address(0) && attestationService_ != address(0) && epochLength_ > 0, "invalid config");
-        semaphore = semaphore_;
-        groupId = groupId_;
-        scopeBase = scopeBase_;
-        epochLength = epochLength_;
-        attestationService = attestationService_;
+        SEMAPHORE = semaphore_;
+        GROUP_ID = groupId_;
+        SCOPE_BASE = scopeBase_;
+        EPOCH_LENGTH = epochLength_;
+        ATTESTATION_SERVICE = attestationService_;
     }
 
     /* ============ Eligibility ============ */
 
     function currentEpoch() public view returns (uint256) {
-        return block.timestamp / epochLength;
+        return block.timestamp / EPOCH_LENGTH;
     }
 
     /// @notice Scope of a valid proof: this SPV (or asset class) and the current time window.
     function currentScope() public view returns (uint256) {
-        return uint256(keccak256(abi.encode(scopeBase, currentEpoch())));
+        return uint256(keccak256(abi.encode(SCOPE_BASE, currentEpoch())));
     }
 
     /// @notice Called by the receiving wallet itself. The proof's message must be that wallet's address,
@@ -68,16 +68,16 @@ contract BewGEligibilityRule is IRule {
     function proveEligibility(ISemaphore.SemaphoreProof calldata proof) external {
         if (proof.message != uint256(uint160(msg.sender))) revert ProofNotBoundToSender();
         if (proof.scope != currentScope()) revert WrongScope();
-        if (!semaphore.verifyProof(groupId, proof)) revert InvalidProof();
+        if (!SEMAPHORE.verifyProof(GROUP_ID, proof)) revert InvalidProof();
         uint256 epoch = currentEpoch();
-        eligibleUntil[msg.sender] = uint64((epoch + 1) * epochLength);
+        eligibleUntil[msg.sender] = uint64((epoch + 1) * EPOCH_LENGTH);
         emit EligibilityProven(msg.sender, epoch);
     }
 
     /// @notice Immediate revocation, for example after a change of domicile reported to the attestation
     /// service. Removing the commitment from the Semaphore group alone takes effect at the next epoch.
     function revokeEligibility(address wallet) external {
-        if (msg.sender != attestationService) revert OnlyAttestationService();
+        if (msg.sender != ATTESTATION_SERVICE) revert OnlyAttestationService();
         delete eligibleUntil[wallet];
         emit EligibilityRevoked(wallet);
     }

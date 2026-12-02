@@ -26,6 +26,12 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 - The one-third control presumption of Art. 6 para. 2 BewG at the level of the SPV.
 - Any user interface. None is needed at this stage.
 
+## Design decisions
+
+**CMTAT v3.0.0 rather than v3.3.0.** v3.0.0 is the last formally audited CMTAT release (Halborn, 2025). CMTA states that v3.1.0 to v3.3.0 were only checked with automated tools, which is not a substitute for an audit. The RuleEngine version used here (v3.0.0-rc7) is tested by CMTA against CMTAT v3.0.0, so nothing is lost. The switch was made before any deployment, when it cost nothing.
+
+**Fixed values in capital letters.** The five values set once at deployment (`SEMAPHORE`, `GROUP_ID`, `SCOPE_BASE`, `EPOCH_LENGTH`, `ATTESTATION_SERVICE`) are written like constants, as Foundry's style checker recommends. Their public getters therefore carry the same names, for example `GROUP_ID()`. Changed before deployment, so no deployed contract is affected.
+
 ## Layout
 
 ```

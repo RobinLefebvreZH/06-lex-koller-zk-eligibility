@@ -13,8 +13,8 @@
 ## Transfer flow
 
 1. The attestation service verifies an e-ID presentation, performs AML identification, evaluates Art. 5 BewG off-chain and, if satisfied, adds the holder's identity commitment to the eligibility group.
-2. The holder's wallet calls `proveEligibility` with a Semaphore proof whose `message` is its own address and whose `scope` is `keccak256(scopeBase, epoch)`.
-3. The rule calls `Semaphore.verifyProof(groupId, proof)`. If valid, the wallet is eligible until the end of the epoch.
+2. The holder's wallet calls `proveEligibility` with a Semaphore proof whose `message` is its own address and whose `scope` is `keccak256(SCOPE_BASE, epoch)`.
+3. The rule calls `Semaphore.verifyProof(GROUP_ID, proof)`. If valid, the wallet is eligible until the end of the epoch.
 4. On every transfer or mint, the RuleEngine calls the rule. A recipient without a valid proof gets restriction code `70`.
 5. If the holder moves abroad or loses a permit, the attestation service removes the commitment from the group (effective at the next epoch) and may call `revokeEligibility` for immediate effect.
 
