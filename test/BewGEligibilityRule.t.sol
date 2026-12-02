@@ -31,8 +31,9 @@ contract BewGEligibilityRuleTest is Test {
     }
 
     function test_provenRecipientCanReceive() public {
-        vm.prank(investor);
-        rule.proveEligibility(_proof(investor, rule.currentScope()));
+        ISemaphore.SemaphoreProof memory p = _proof(investor, rule.currentScope());
+        vm.prank(investor); // set after building the proof: prank applies to the next external call only
+        rule.proveEligibility(p);
         assertEq(rule.detectTransferRestriction(address(0), investor, 1), 0);
     }
 
@@ -44,15 +45,17 @@ contract BewGEligibilityRuleTest is Test {
     }
 
     function test_eligibilityExpiresAfterEpoch() public {
-        vm.prank(investor);
-        rule.proveEligibility(_proof(investor, rule.currentScope()));
+        ISemaphore.SemaphoreProof memory p = _proof(investor, rule.currentScope());
+        vm.prank(investor); // set after building the proof: prank applies to the next external call only
+        rule.proveEligibility(p);
         vm.warp(block.timestamp + EPOCH);
         assertFalse(rule.isEligible(investor));
     }
 
     function test_attestationServiceCanRevoke() public {
-        vm.prank(investor);
-        rule.proveEligibility(_proof(investor, rule.currentScope()));
+        ISemaphore.SemaphoreProof memory p = _proof(investor, rule.currentScope());
+        vm.prank(investor); // set after building the proof: prank applies to the next external call only
+        rule.proveEligibility(p);
         vm.prank(attestation);
         rule.revokeEligibility(investor);
         assertFalse(rule.isEligible(investor));
