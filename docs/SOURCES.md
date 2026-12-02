@@ -9,6 +9,7 @@ Only primary or highly reputable sources are used: official legal portals, regul
 | Semaphore v4.14.5 | Zero-knowledge group membership. MIT. v4.0.0 audited by PSE | [https://github.com/semaphore-protocol/semaphore](https://github.com/semaphore-protocol/semaphore) |
 | Semaphore 4.0.0 audit report | Audit of circuits, contracts and libraries | [https://semaphore.pse.dev/Semaphore_4.0.0_Audit.pdf](https://semaphore.pse.dev/Semaphore_4.0.0_Audit.pdf) |
 | OpenZeppelin Contracts v5.4.0 | `IERC165`. MIT | [https://github.com/OpenZeppelin/openzeppelin-contracts](https://github.com/OpenZeppelin/openzeppelin-contracts) |
+| OpenZeppelin Contracts Upgradeable v5.4.0 | Dependency of CMTAT v3.0.0, needed to deploy the token. MIT | [https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable](https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable) |
 | forge-std v1.17.0 | Test framework. MIT or Apache-2.0 | [https://github.com/foundry-rs/forge-std](https://github.com/foundry-rs/forge-std) |
 | ERC-3643 (T-REX) | Permissioned token standard used as comparison | [https://eips.ethereum.org/EIPS/eip-3643](https://eips.ethereum.org/EIPS/eip-3643) |
 | swiyu (Swiss e-ID) open-source components | Issuer and verifier published by the Confederation | [https://github.com/swiyu-admin-ch](https://github.com/swiyu-admin-ch) |
