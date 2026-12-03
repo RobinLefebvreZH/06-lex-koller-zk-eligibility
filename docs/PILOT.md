@@ -9,7 +9,7 @@ The goal is a working proof of concept that shows the direction has real potenti
 
 ## Phase 1: Sepolia pilot (testnet, synthetic data only)
 
-- Deploy CMTAT v3.0.0 (last audited release), the RuleEngine and `BewGEligibilityRule` on Sepolia, on the official Semaphore v4 deployment listed by the Semaphore team (**script done**, `script/Deploy.s.sol`; deployment to do).
+- Deploy CMTAT v3.0.0 (last audited release), the RuleEngine and `BewGEligibilityRule` on Sepolia, on the official Semaphore v4 deployment listed by the Semaphore team (**deployed on Sepolia** on 3 December 2026, see README).
 - Attestation service (minimal): evaluates Art. 5 BewG for natural persons on synthetic answers, adds the commitment to the group, revokes (**done**, in the local interface). The swiyu public beta later.
 - Holder page (Helvetica, one screen): Semaphore identity, proof, `proveEligibility` (**done**, `npm run ui`).
 - End-to-end test: one SPV, one eligible and one ineligible test wallet, one revocation (**done on a local chain** with the real Semaphore contracts and real proofs; to repeat on Sepolia).

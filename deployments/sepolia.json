@@ -1,0 +1,29 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployedAt": "2026-12-03",
+  "sourceCommit": "ad2bc14486ca032ed0c5baeca787095b9311a571",
+  "tooling": "Foundry 1.10.1, forge script --slow --skip-simulation; token re-sent with cast at nonce 92 after a fee increase",
+  "semaphore": "0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245",
+  "groupId": 25,
+  "contracts": {
+    "BewGEligibilityRule": {
+      "address": "0x62d4c25a8FA2774AE5075C36A5295118431BCA30",
+      "transaction": "0x0b1b0323c3ffe8186bbabf58a7076d844941cedaa4faf35a4f906b5e94ea4c72",
+      "block": 12263082
+    },
+    "RuleEngine": {
+      "version": "CMTA RuleEngine v3.0.0-rc7 (unmodified)",
+      "address": "0x27F02Afce9ec2050245a0E45955E900C5B85092d",
+      "transaction": "0x2d02efb8c863716307afbbae1b33c673684c980a4c13c6868d2a0f3033321d9d",
+      "block": 12263083
+    },
+    "CMTATStandalone": {
+      "version": "CMTAT v3.0.0 (unmodified)",
+      "address": "0x02dE9A0ca8A7fe529873d683fd3bb4041d1becDF"
+    }
+  },
+  "groupCreation": "0x07dc3844bdd91337068eb17dae85f0a5f48add25fa9202e9e9ecb6abbc711ce5",
+  "ruleAdded": "0x771f896bd431685533e273412da9c8db9171c263a7a9753ec0b85a5b79c67034",
+  "note": "Public addresses only. Synthetic data only. Group 25 on the shared Semaphore contract is administered by the attestation service."
+}

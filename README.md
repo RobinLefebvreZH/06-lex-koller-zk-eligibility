@@ -26,6 +26,17 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 - A real credential. The attestation service evaluates synthetic answers; the swiyu e-ID comes later.
 - Companies as holders, and with them the control test of Art. 6 BewG (one-third presumption). The pilot covers natural persons only.
 
+## Sepolia deployment
+
+| Contract | Address |
+|---|---|
+| BewGEligibilityRule | [0x62d4c25a8FA2774AE5075C36A5295118431BCA30](https://sepolia.etherscan.io/address/0x62d4c25a8FA2774AE5075C36A5295118431BCA30) |
+| CMTA RuleEngine v3.0.0-rc7 | [0x27F02Afce9ec2050245a0E45955E900C5B85092d](https://sepolia.etherscan.io/address/0x27F02Afce9ec2050245a0E45955E900C5B85092d) |
+| CMTATStandalone v3.0.0 | [0x02dE9A0ca8A7fe529873d683fd3bb4041d1becDF](https://sepolia.etherscan.io/address/0x02dE9A0ca8A7fe529873d683fd3bb4041d1becDF) |
+| Semaphore v4 (official, shared), group 25 | [0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245](https://sepolia.etherscan.io/address/0xC10E5102A2Cc077BE3B9740Fc0Ad7e27Ff8E0245) |
+
+Deployed on 3 December 2026. Details in [deployments/sepolia.json](deployments/sepolia.json). Checked after deployment: the token reads from the RuleEngine, and the RuleEngine accepts calls from the token only. Test network only; no personal data is written to these contracts.
+
 ## Design decisions
 
 **CMTAT v3.0.0 rather than v3.3.0.** v3.0.0 is the last formally audited CMTAT release (Halborn, 2025). CMTA states that v3.1.0 to v3.3.0 were only checked with automated tools, which is not a substitute for an audit. The RuleEngine version used here (v3.0.0-rc7) is tested by CMTA against CMTAT v3.0.0, so nothing is lost. The switch was made before any deployment, when it cost nothing.
@@ -72,8 +83,10 @@ npm test
 After copying `.env.example` to `.env` and filling it in, from an account that holds Sepolia ETH (its key in Foundry's encrypted keystore, never in `.env`):
 
 ```bash
-forge script script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast --slow --skip-simulation
+forge script script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast --slow --skip-simulation --with-gas-price 100000 --priority-gas-price 10000
 ```
+
+The last two options set a fee floor, in wei. Without them, the large token deployment can sit unmined if Sepolia's base fee rises while it waits, which happened on 3 December 2026. At current Sepolia prices the floor costs a few millionths of an ETH.
 
 Sepolia runs the Glamsterdam rules since 6 October 2026, which raise the cost of deploying contracts; `--skip-simulation` lets the node estimate gas under those rules. `--slow` sends one transaction at a time, which accounts upgraded to smart accounts (EIP-7702) require. Record the printed values in `deployments/sepolia.json`.
 
