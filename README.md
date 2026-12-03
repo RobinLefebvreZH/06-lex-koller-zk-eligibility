@@ -37,6 +37,8 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 
 Deployed on 3 December 2026. Details in [deployments/sepolia.json](deployments/sepolia.json). Checked after deployment: the token reads from the RuleEngine, and the RuleEngine accepts calls from the token only. Test network only; no personal data is written to these contracts.
 
+In this deployment the attestation service is the wallet that also acts as registrar in the crypto-shredding pilot (05). That is harmless on a test network; in a real deployment the two roles belong to separate services with separate keys.
+
 ## Design decisions
 
 **CMTAT v3.0.0 rather than v3.3.0.** v3.0.0 is the last formally audited CMTAT release (Halborn, 2025). CMTA states that v3.1.0 to v3.3.0 were only checked with automated tools, which is not a substitute for an audit. The RuleEngine version used here (v3.0.0-rc7) is tested by CMTA against CMTAT v3.0.0, so nothing is lost. The switch was made before any deployment, when it cost nothing.
