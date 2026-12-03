@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="session-token" content="__TOKEN__">
+  <title>Lex Koller Pilot</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <span class="name">Lex Koller Pilot</span>
+    <nav><a href="#holders">holders</a><a href="#token">token</a></nav>
+  </header>
+
+  <main>
+    <p class="lead">Only holders who are not persons abroad under Art. 5 BewG can receive this token. Each holder proves it in zero knowledge. <span class="q">The chain never learns a nationality, a domicile or a permit.</span></p>
+    <p class="sub">Sepolia test network · synthetic data only · natural persons only · not audited</p>
+
+    <section id="holders">
+      <h2>Holders</h2>
+      <p class="quiet">1. Attest: the attestation service checks Art. 5 BewG and adds the holder to the eligibility group. 2. Prove: the holder proves membership without revealing who it is. 3. Revoke: the attestation service withdraws eligibility.</p>
+      <table id="holder-table">
+        <thead><tr><th>Holder</th><th>Address</th><th>Attested</th><th>Eligible until</th><th>Shares</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="holder-status" class="status" role="status"></p>
+    </section>
+
+    <section id="token">
+      <h2>Token</h2>
+      <div class="line"><span>Mint 1 share to</span><select id="mint-to"></select><button id="mint">mint</button></div>
+      <div class="line"><span>Transfer 1 share from</span><select id="from"></select><span>to</span><select id="to"></select><button id="transfer">transfer</button></div>
+      <p id="token-status" class="status" role="status"></p>
+    </section>
+  </main>
+
+  <footer>Art. 4, 5 and 6 BewG in full, in German and French: docs/LEGAL_BASIS.md. Companies and the control test of Art. 6 BewG are outside the pilot.</footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

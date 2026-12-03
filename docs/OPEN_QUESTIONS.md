@@ -8,6 +8,8 @@ This list is meant to be read before each milestone. Items are removed only when
 - How will the Federal Office of Justice view an SPV that cannot see, without asking the attestation service, which holder is behind which address?
 - Where is the place of acquisition under the BewG when a token moves between two wallets abroad? Published practice is silent.
 - Is a commercial-only SPV (Art. 2 para. 2 lit. a BewG, not reproduced here) out of scope, so that the rule can simply be switched off per asset?
+- A holder who becomes a person abroad keeps the shares it already holds: the rule only blocks new receipts. What must the issuer do then, and within which period?
+- Companies as holders: the attestation service would need the holder's shareholder structure to apply the presumptions of Art. 6 para. 2 BewG. Out of the pilot's scope; the pilot refuses companies.
 
 ## Technical
 
@@ -15,7 +17,11 @@ This list is meant to be read before each milestone. Items are removed only when
 - Semaphore was audited at v4.0.0; we pin v4.14.5. The diff between the two should be reviewed, or a newer audit found.
 - swiyu does not yet offer zero-knowledge predicates, so the attestation service still sees the attributes. This is a privacy limit until the federal roadmap delivers.
 - Restriction code 70 must not collide with other rules plugged into the same RuleEngine.
-- The Foundry tests have been compiled with solc 0.8.30 but not yet executed; the first CI run will execute them.
+- RuleEngine v3.0.0-rc7 is compiled against interface files of CMTAT v3.3.0-rc4 and OpenZeppelin v5.7.0, taken from its own pinned submodules, while the token is CMTAT v3.0.0. CMTA tests this combination; it should be part of the audit scope.
+- Anonymity depends on group size. A group of one or two holders reveals who proved; a real deployment needs many holders, or proofs batched over time.
+- The official Semaphore contract on Sepolia is shared with other projects. The rule checks the group's admin at deployment, so it cannot be bound to someone else's group.
+- `npm install` downloads about 270 MB, mostly the Semaphore circuit files for every group size. A later version could ship only the sizes it needs.
+- Deployment and membership changes cost more gas on Sepolia since Glamsterdam (EIP-8037); the mainnet budget must be recalculated once it is scheduled there.
 
 ## Common to all six projects
 

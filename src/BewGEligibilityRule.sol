@@ -4,6 +4,7 @@ pragma solidity ^0.8.27;
 
 import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 import {ISemaphore} from "@semaphore-protocol/contracts/interfaces/ISemaphore.sol";
+import {ISemaphoreGroups} from "@semaphore-protocol/contracts/interfaces/ISemaphoreGroups.sol";
 import {IRule} from "RuleEngine/interfaces/IRule.sol";
 import {RuleInterfaceId} from "RuleEngine/modules/library/RuleInterfaceId.sol";
 
@@ -45,6 +46,9 @@ contract BewGEligibilityRule is IRule {
 
     constructor(ISemaphore semaphore_, uint256 groupId_, uint256 scopeBase_, uint64 epochLength_, address attestationService_) {
         require(address(semaphore_) != address(0) && attestationService_ != address(0) && epochLength_ > 0, "invalid config");
+        // The group is created on a shared Semaphore contract. Checking its admin makes sure the rule is
+        // bound to the group of this attestation service and not to someone else's group with the same id.
+        require(ISemaphoreGroups(address(semaphore_)).getGroupAdmin(groupId_) == attestationService_, "group admin mismatch");
         SEMAPHORE = semaphore_;
         GROUP_ID = groupId_;
         SCOPE_BASE = scopeBase_;

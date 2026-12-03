@@ -1,6 +1,8 @@
 forge-std/=lib/forge-std/src/
 @openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/
-CMTAT/=lib/CMTAT/contracts/
+CMTATv3.0.0/=lib/CMTAT/contracts/
+CMTAT/=lib/RuleEngine/lib/CMTAT/contracts/
 RuleEngine/=lib/RuleEngine/src/
 @semaphore-protocol/contracts/=lib/semaphore/packages/contracts/contracts/
 @openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/
+lib/RuleEngine/:@openzeppelin/contracts/=lib/RuleEngine/lib/openzeppelin-contracts/contracts/

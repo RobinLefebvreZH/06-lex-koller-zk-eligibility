@@ -17,18 +17,26 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 ## What is in this repository
 
 - `src/BewGEligibilityRule.sol`: a rule for the CMTA RuleEngine that blocks any transfer to a wallet without a valid eligibility proof. The proof is a Semaphore v4 membership proof bound to the receiving address and to a time window.
-- `test/`: Foundry tests with a mock verifier (no real cryptography in unit tests).
-- `script/Deploy.s.sol`: testnet deployment that never reads a private key from `.env`.
+- `script/Deploy.s.sol`: deploys the whole pilot on Sepolia in one run: an eligibility group on the official Semaphore deployment, the rule, the CMTA RuleEngine and an unmodified CMTAT v3.0.0 token. It never reads a private key from `.env`.
+- `app/`: the local interface (`npm run ui`): attestation under Art. 5 BewG, zero-knowledge proof, revocation, mint and transfer, on one page.
+- `test/`: Foundry tests (rule, and the full token stack with a mock verifier) and Node.js tests (BewG check, a real Semaphore proof checked against the circuit's verification key, the interface).
 
 ## What is deliberately not here (yet)
 
-- The attestation service that checks the swiyu e-ID and evaluates the BewG predicate off-chain.
-- The one-third control presumption of Art. 6 para. 2 BewG at the level of the SPV.
-- Any user interface. None is needed at this stage.
+- A real credential. The attestation service evaluates synthetic answers; the swiyu e-ID comes later.
+- Companies as holders, and with them the control test of Art. 6 BewG (one-third presumption). The pilot covers natural persons only.
 
 ## Design decisions
 
 **CMTAT v3.0.0 rather than v3.3.0.** v3.0.0 is the last formally audited CMTAT release (Halborn, 2025). CMTA states that v3.1.0 to v3.3.0 were only checked with automated tools, which is not a substitute for an audit. The RuleEngine version used here (v3.0.0-rc7) is tested by CMTA against CMTAT v3.0.0, so nothing is lost. The switch was made before any deployment, when it cost nothing.
+
+**The official Semaphore deployment on Sepolia.** The rule uses the Semaphore v4 contract that the Semaphore team (Ethereum Foundation) lists for Sepolia, rather than a deployment of our own. Because that contract is shared, the rule's constructor checks that the group it is given is administered by our attestation service; a wrong group id makes the deployment fail.
+
+**Our own proof function, the official circuit files.** `app/proof.js` reproduces, line for line, `generateProof` of `@semaphore-protocol/proof` v4.14.5. The official package is not used because it pulls in a circuit test toolchain with known vulnerabilities and downloads the circuit files at run time. Here the circuit files come from the pinned npm package `@zk-kit/semaphore-artifacts` 4.13.0, the version the official code uses, checked by npm against the hashes in `package-lock.json`. The on-chain verifier rejects any proof that does not match the circuit, and the tests check our proofs against the circuit's verification key.
+
+**RuleEngine built as CMTA builds it.** RuleEngine v3.0.0-rc7 imports a few interface files from CMTAT v3.3.0-rc4 and uses OpenZeppelin v5.7.0. They are taken from RuleEngine's own pinned submodules (`npm run setup:contracts`), so RuleEngine compiles exactly as CMTA tests it, while the token stays the audited CMTAT v3.0.0.
+
+**Natural persons only.** Companies are refused by the attestation service. The control test of Art. 6 BewG needs the shareholder structure of the holder, which is a separate piece of work.
 
 **Fixed values in capital letters.** The five values set once at deployment (`SEMAPHORE`, `GROUP_ID`, `SCOPE_BASE`, `EPOCH_LENGTH`, `ATTESTATION_SERVICE`) are written like constants, as Foundry's style checker recommends. Their public getters therefore carry the same names, for example `GROUP_ID()`. Changed before deployment, so no deployed contract is affected.
 
@@ -36,33 +44,63 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 
 ```
 src/BewGEligibilityRule.sol     the rule (own code, Apache-2.0)
-test/                           Foundry tests and a verifier mock
-script/Deploy.s.sol             testnet deployment
+script/Deploy.s.sol             Sepolia deployment of the whole pilot
+app/                            local interface: BewG check, proofs, calls through Foundry's cast
+test/                           Foundry tests (*.t.sol) and Node.js tests (test/js)
 lib/                            audited dependencies as git submodules (pinned tags)
+deployments/sepolia.json        deployed addresses (public data only)
 docs/                           architecture, legal basis, sources, open questions
 ```
 
 ## Quick start
 
-Requires [Foundry](https://book.getfoundry.sh/).
+Requires [Foundry](https://getfoundry.sh) 1.10.1 or later and Node.js 22 or later.
 
 ```bash
-git clone --recurse-submodules https://github.com/RobinLefebvreZH/06-lex-koller-zk-eligibility.git
+git clone https://github.com/RobinLefebvreZH/06-lex-koller-zk-eligibility.git
 cd 06-lex-koller-zk-eligibility
-forge build
-forge test -vv
+npm run setup:contracts
+forge test
+npm install
+npm test
 ```
 
-Testnet deployment (after copying `.env.example` to `.env` and filling it in):
+`npm install` downloads about 270 MB, most of it the Semaphore circuit files (one per group size).
+
+### Sepolia deployment
+
+After copying `.env.example` to `.env` and filling it in, from an account that holds Sepolia ETH (its key in Foundry's encrypted keystore, never in `.env`):
 
 ```bash
-source .env
-forge script script/Deploy.s.sol --rpc-url "$RPC_URL" --account <your-foundry-keystore> --broadcast
+forge script script/Deploy.s.sol --rpc-url sepolia --account <name> --broadcast --slow --skip-simulation
 ```
+
+Sepolia runs the Glamsterdam rules since 6 October 2026, which raise the cost of deploying contracts; `--skip-simulation` lets the node estimate gas under those rules. `--slow` sends one transaction at a time, which accounts upgraded to smart accounts (EIP-7702) require. Record the printed values in `deployments/sepolia.json`.
+
+### Local interface
+
+```bash
+npm run ui
+```
+
+The terminal asks once for each keystore password (admin, attestation service, holders; Enter reuses the previous one), checks that the attestation keystore administers the group, then prints `http://127.0.0.1:8788`. From that page:
+
+1. **attest** a holder: synthetic answers on nationality, domicile and permit are checked against Art. 5 BewG, then discarded. An eligible holder gets a Semaphore identity, added to the group by the attestation service;
+2. **prove eligibility**: the holder's zero-knowledge proof is generated locally and sent from the holder's wallet. The chain learns that the holder is in the group, not who it is;
+3. **mint** and **transfer** one share: the rule is checked first, so a blocked transfer costs nothing and shows the reason;
+4. **revoke**: the attestation service withdraws eligibility at once and removes the holder from the group.
 
 ## Configuration
 
 Copy `.env.example` to `.env` if you need local settings. `.env` is ignored by git and must never contain a private key or any other secret value. See [SECURITY.md](SECURITY.md).
+
+## Known limitations
+
+- **Small groups are not anonymous.** A proof hides which member made it, but with one or two members the answer is easy to guess. Real anonymity needs a group of many holders.
+- **The attestation service sees the answers.** In the pilot they are synthetic and discarded after the check. With a real e-ID, the service would see the attributes until swiyu offers zero-knowledge predicates.
+- **Revocation stops new receipts, not existing holdings.** A revoked holder keeps the shares it already has. What the issuer must do then is a legal question (docs/OPEN_QUESTIONS.md).
+- **The local state folder holds the holders' Semaphore private keys** (`~/.local/share/lex-koller-zk-eligibility`, owner-only, excluded from Time Machine on macOS). In a real deployment each holder keeps its own key on its own device.
+- **Keystore passwords sit in owner-only temporary files while the interface runs**, deleted when it stops. Anything running under your own macOS user could read them meanwhile.
 
 ## Legal basis
 
@@ -72,7 +110,7 @@ Every provision below is reproduced **in full, in French and German**, with link
 |---|---|
 | Art. 4 para. 1 lit. e BewG | Buying shares of an unlisted company whose real purpose is real estate counts as buying real estate. Each token transfer is therefore in scope. |
 | Art. 5 BewG | Defines who is a person abroad. The predicate needs nationality, domicile and permit category only, never the name. |
-| Art. 6 BewG | More than one third of capital or votes held by persons abroad creates a presumption of foreign control of the SPV. Not yet enforced here. |
+| Art. 6 BewG | More than one third of capital or votes held by persons abroad creates a presumption of foreign control. Relevant when a holder is a company: out of the pilot's scope, companies are refused. |
 | Art. 6, 7 and 8 FADP | Proportionality, privacy by design and data security: a public, permanent nationality claim is hard to justify when a proof achieves the same result. |
 | Art. 7 AMLA | The issuer keeps the off-chain identification record anyway; the proof removes a publication, not a duty. |
 | Art. 25 GDPR | The EU equivalent of privacy by design, relevant for EU investors. |

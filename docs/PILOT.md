@@ -9,10 +9,10 @@ The goal is a working proof of concept that shows the direction has real potenti
 
 ## Phase 1: Sepolia pilot (testnet, synthetic data only)
 
-- Deploy CMTAT v3.0.0 (last audited release, with its dependency OpenZeppelin Contracts Upgradeable v5.4.0, both pinned in `lib/`), the RuleEngine and `BewGEligibilityRule` on Sepolia, using the official Semaphore v4 deployment on that network if one is listed in the Semaphore documentation, otherwise a fresh deployment from the pinned tag.
-- Attestation service (minimal, server-side): checks a test credential, evaluates the Art. 5 BewG predicate, adds the commitment to the group. Mock credentials first, then the swiyu public beta.
-- Holder page (Helvetica, one screen): generate the Semaphore identity, produce the proof, call `proveEligibility`.
-- End-to-end test: one SPV, one eligible and one ineligible test wallet, one revocation.
+- Deploy CMTAT v3.0.0 (last audited release), the RuleEngine and `BewGEligibilityRule` on Sepolia, on the official Semaphore v4 deployment listed by the Semaphore team (**script done**, `script/Deploy.s.sol`; deployment to do).
+- Attestation service (minimal): evaluates Art. 5 BewG for natural persons on synthetic answers, adds the commitment to the group, revokes (**done**, in the local interface). The swiyu public beta later.
+- Holder page (Helvetica, one screen): Semaphore identity, proof, `proveEligibility` (**done**, `npm run ui`).
+- End-to-end test: one SPV, one eligible and one ineligible test wallet, one revocation (**done on a local chain** with the real Semaphore contracts and real proofs; to repeat on Sepolia).
 
 **Gate 1:** all tests green in CI, no personal data anywhere, a short pilot report added to `docs/`.
 

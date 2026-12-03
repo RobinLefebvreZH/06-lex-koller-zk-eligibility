@@ -17,6 +17,7 @@ contract BewGEligibilityRuleTest is Test {
     function setUp() public {
         vm.warp(1_800_000_000);
         verifier = new SemaphoreVerifierMock();
+        verifier.setGroupAdmin(1, attestation);
         rule = new BewGEligibilityRule(ISemaphore(address(verifier)), 1, 42, EPOCH, attestation);
     }
 
@@ -67,5 +68,10 @@ contract BewGEligibilityRuleTest is Test {
         vm.prank(investor);
         vm.expectRevert(BewGEligibilityRule.InvalidProof.selector);
         rule.proveEligibility(p);
+    }
+
+    function test_refusesAGroupOfAnotherAdmin() public {
+        vm.expectRevert(bytes("group admin mismatch"));
+        new BewGEligibilityRule(ISemaphore(address(verifier)), 2, 42, EPOCH, attestation);
     }
 }
